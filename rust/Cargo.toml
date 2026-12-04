@@ -12,6 +12,7 @@ rustpush = { path = "../rustpush", features = ["macos-validation-data", "remote-
 keystore = { path = "../rustpush/keystore" }
 # Blue: used directly for anisette with backup servers (src/blue_anisette.rs)
 omnisette = { path = "../rustpush/apple-private-apis/omnisette", features = ["remote-anisette-v3"] }
+reqwest = { version = "0.11", default-features = false, features = ["json", "rustls-tls"] }
 plist = "1.5.0"
 tokio = { version = "1", features = ["full"] }
 serde = { version = "1.0", features = ["derive", "rc"] }
