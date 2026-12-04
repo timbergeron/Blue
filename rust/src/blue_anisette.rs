@@ -6,11 +6,16 @@
 //! 2026-12-04) nobody can sign in. This provider tries each server in turn and
 //! sticks with the first one that works.
 //!
+//! Upstream's client also panics (unwrap) when Apple rejects what a server
+//! sends, as happened with ani.sidestore.zip on 2026-12-04. A panic from one
+//! server is caught and treated like any other failure.
+//!
 //! The servers are stateless: the device's provisioning data (adi.pb) lives in
 //! our own state file, which every server shares, so switching is safe.
 
-use std::{collections::HashMap, path::PathBuf, sync::Arc};
+use std::{collections::HashMap, panic::AssertUnwindSafe, path::PathBuf, sync::Arc};
 
+use futures::FutureExt;
 use log::warn;
 use omnisette::{remote_anisette_v3::RemoteAnisetteProviderV3, AnisetteClient, AnisetteError, AnisetteProvider};
 use rustpush::{ArcAnisetteClient, LoginClientInfo};
@@ -48,14 +53,26 @@ impl AnisetteProvider for BlueAnisetteProvider {
         for attempt in 0..count {
             let index = (self.current + attempt) % count;
             let (url, server) = &mut self.servers[index];
-            match server.get_anisette_headers().await {
-                Ok(headers) => {
+            let result = AssertUnwindSafe(server.get_anisette_headers()).catch_unwind().await;
+            match result {
+                Ok(Ok(headers)) => {
                     self.current = index;
                     return Ok(headers);
                 }
-                Err(err) => {
+                Ok(Err(err)) => {
                     warn!("Anisette server {url} failed, trying the next one: {err}");
                     last_error = Some(err);
+                }
+                Err(panic) => {
+                    let message = panic
+                        .downcast_ref::<&str>()
+                        .map(|s| s.to_string())
+                        .or_else(|| panic.downcast_ref::<String>().cloned())
+                        .unwrap_or_else(|| "unknown panic".to_string());
+                    warn!("Anisette server {url} crashed, trying the next one: {message}");
+                    // Drop its half-finished state; the next try reloads it from disk.
+                    server.state = None;
+                    last_error = Some(AnisetteError::InvalidArgument(format!("Anisette server {url} failed: {message}")));
                 }
             }
         }
