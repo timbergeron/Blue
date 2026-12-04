@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:async_task/async_task_extension.dart';
 import 'package:bluebubbles/app/layouts/conversation_list/pages/conversation_list.dart';
+import 'package:bluebubbles/blue.dart';
 import 'package:bluebubbles/app/layouts/settings/dialogs/custom_headers_dialog.dart';
 import 'package:bluebubbles/app/layouts/settings/widgets/layout/settings_section.dart';
 import 'package:bluebubbles/app/layouts/setup/dialogs/failed_to_scan_dialog.dart';
@@ -45,7 +46,12 @@ class HwInpState extends OptimizedState<HwInp> {
   final FocusNode focusNode = FocusNode();
 
   bool loading = false;
-  bool hosted = true;
+  // Blue: hosted devices aren't offered on desktop, so start on the Mac path.
+  bool hosted = !_blueMacOnly;
+
+  /// Blue on desktop: one path, activate with your own Mac.
+  static bool get _blueMacOnly => kBlueSimple && kIsDesktop;
+  static const String _macToolUrl = "https://github.com/OpenBubbles/Mac-Hardware-Info/releases/latest/download/Mac.Hardware.Info.zip";
 
   bool stagingMine = true;
   api.JoinedOsConfig? staging;
@@ -517,7 +523,7 @@ class HwInpState extends OptimizedState<HwInp> {
   @override
   Widget build(BuildContext context) {
     return SetupPageTemplate(
-      title: staging == null ? "Activation" : ss.settings.deviceIsHosted.value ? "Hosted Device" : stagingMine ? "My Device" : "Shared Device",
+      title: staging == null ? (_blueMacOnly ? "Activate with your Mac" : "Activation") : ss.settings.deviceIsHosted.value ? "Hosted Device" : stagingMine ? "My Device" : "Shared Device",
       customSubtitle: Padding(
         padding: const EdgeInsets.all(8.0),
         child: Align(
@@ -531,6 +537,11 @@ class HwInpState extends OptimizedState<HwInp> {
               children: staging != null ? [
                 const TextSpan(
                   text: "This device has no access to your Apple account or messages."
+                ),
+              ] : _blueMacOnly ? [
+                const TextSpan(
+                  text: "Apple only runs iMessage on hardware it trusts, so your Mac vouches for this PC once. "
+                      "It doesn't need to stay on afterward, and it never sees your account or messages."
                 ),
               ] : [
                 const TextSpan(
@@ -591,7 +602,9 @@ class HwInpState extends OptimizedState<HwInp> {
                         ),
                         if (!stagingNonInp)
                         const SizedBox(height: 20),
-                        if(!stagingNonInp && stagingInfo == null)
+                        if (_blueMacOnly && !stagingNonInp && stagingInfo == null)
+                          _macSteps(context),
+                        if(!_blueMacOnly && !stagingNonInp && stagingInfo == null)
                         Row(
                           children: [
                             Obx(() => Expanded(
@@ -685,9 +698,9 @@ class HwInpState extends OptimizedState<HwInp> {
                           ],
                           mainAxisSize: MainAxisSize.max,
                         ),
-                        if(!stagingNonInp && stagingInfo == null)
+                        if(!_blueMacOnly && !stagingNonInp && stagingInfo == null)
                         const SizedBox(height: 15),
-                        if(!stagingNonInp && stagingInfo == null)
+                        if(!_blueMacOnly && !stagingNonInp && stagingInfo == null)
                         Row(
                           children: [
                             Expanded(
@@ -746,12 +759,14 @@ class HwInpState extends OptimizedState<HwInp> {
                                 focusedBorder: OutlineInputBorder(
                                     borderSide: BorderSide(color: context.theme.colorScheme.primary),
                                     borderRadius: BorderRadius.circular(20)),
-                                labelText: "Enter Code",
+                                labelText: _blueMacOnly ? "Activation code" : "Enter Code",
+                                hintText: _blueMacOnly ? "Paste the code from Mac Hardware Info" : null,
+                                prefixIcon: _blueMacOnly ? const Icon(CupertinoIcons.lock_shield) : null,
                               ),
                             ),
                           ),
                         ),
-                        if (!stagingNonInp && !hosted && stagingInfo == null)
+                        if (!_blueMacOnly && !stagingNonInp && !hosted && stagingInfo == null)
                         Container(
                           width: double.infinity,
                           padding: const EdgeInsets.fromLTRB(3, 12, 3, 5),
@@ -820,7 +835,7 @@ class HwInpState extends OptimizedState<HwInp> {
                             ],
                           )
                         ),
-                        if (!stagingNonInp && stagingInfo == null)
+                        if (!_blueMacOnly && !stagingNonInp && stagingInfo == null)
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 5),
                           child: Text("Both options are open-source and secure. Your messages go straight to Apple servers. The device you use has no access to your account or messages.",
@@ -948,7 +963,7 @@ class HwInpState extends OptimizedState<HwInp> {
                                     Opacity(opacity: loading ? 0 : 1, child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Text(kIsDesktop && staging == null ? "Continue" : "Use this Device",
+                                        Text(kIsDesktop && staging == null ? "Continue" : (_blueMacOnly ? "Use this Mac" : "Use this Device"),
                                             style: context.theme.textTheme.bodyLarge!
                                                 .apply(fontSizeFactor: 1.1, color: Colors.white)),
                                         const SizedBox(width: 10),
@@ -967,6 +982,63 @@ class HwInpState extends OptimizedState<HwInp> {
                     ),
                   ),
           ),
+        ],
+      ),
+    );
+  }
+
+  /// Blue: the three things to do on the Mac, in order.
+  Widget _macSteps(BuildContext context) {
+    final theme = context.theme;
+    final colors = theme.colorScheme;
+    Widget step(int n, String title, String detail, {Widget? action}) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 26,
+            height: 26,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: colors.primary, shape: BoxShape.circle),
+            child: Text("$n", style: theme.textTheme.labelLarge!.copyWith(color: colors.onPrimary)),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: theme.textTheme.titleMedium),
+                const SizedBox(height: 2),
+                Text(detail, style: theme.textTheme.bodyMedium!.copyWith(color: colors.outline)),
+                if (action != null) Padding(padding: const EdgeInsets.only(top: 8), child: action),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        children: [
+          step(
+            1,
+            "On your Mac, download Mac Hardware Info",
+            "A small free app from the OpenBubbles project. Copy the link and send it to your Mac.",
+            action: OutlinedButton.icon(
+              icon: const Icon(CupertinoIcons.doc_on_clipboard, size: 16),
+              label: const Text("Copy download link"),
+              onPressed: () {
+                Clipboard.setData(const ClipboardData(text: _macToolUrl));
+                showSnackbar("Copied", "Open the link on your Mac to download Mac Hardware Info");
+              },
+            ),
+          ),
+          step(2, "Open it on the Mac",
+              "It shows a QR code and an activation code. Use a real Mac, not a virtual machine."),
+          step(3, "Paste the activation code here",
+              "Blue checks it right away. After that, your Mac is free to sleep."),
         ],
       ),
     );
