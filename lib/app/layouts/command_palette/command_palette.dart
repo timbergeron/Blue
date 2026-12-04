@@ -64,6 +64,35 @@ class JumpToFirstUnreadAction extends Action<JumpToFirstUnreadIntent> {
   }
 }
 
+/// Open the Nth conversation in the sidebar (Ctrl+1 through Ctrl+9), like
+/// Cmd+1..9 in Mac Messages. Pinned chats come first, then the most recent.
+class OpenChatAtIndexIntent extends Intent {
+  const OpenChatAtIndexIntent(this.index);
+
+  final int index;
+}
+
+class OpenChatAtIndexAction extends Action<OpenChatAtIndexIntent> {
+  OpenChatAtIndexAction(this.context);
+
+  final BuildContext context;
+
+  @override
+  Object? invoke(covariant OpenChatAtIndexIntent intent) {
+    if (!ss.settings.finishedSetup.value) return null;
+    final visible = chats.chats.archivedHelper(false).unknownSendersHelper(false);
+    if (intent.index >= visible.length) return null;
+    final chat = visible[intent.index];
+    final active = cm.activeChat;
+    if (active?.chat.guid == chat.guid) {
+      active?.controller?.focusNode.requestFocus();
+      return null;
+    }
+    ns.pushAndRemoveUntil(context, ConversationView(chat: chat), (route) => route.isFirst);
+    return null;
+  }
+}
+
 class _PaletteItem {
   _PaletteItem({required this.title, this.subtitle, this.icon, this.chat, required this.run, this.keywords = ""});
 

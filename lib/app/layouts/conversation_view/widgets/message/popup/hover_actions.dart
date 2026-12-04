@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 /// Blue: a small toolbar that appears beside a message bubble on hover
-/// (desktop), with React (or More), Reply and Copy. It floats in the overlay so
+/// (desktop), with React (or More), Reply, Copy and the time it was sent. It floats in the overlay so
 /// it never shifts the conversation's layout, and stays up while the mouse
 /// moves from the bubble onto it. It hides while the conversation scrolls.
 class MessageHoverActions extends StatefulWidget {
@@ -19,6 +19,7 @@ class MessageHoverActions extends StatefulWidget {
     required this.onOpenMenu,
     this.onReply,
     this.onCopy,
+    this.sentAt,
   });
 
   final Widget child;
@@ -31,6 +32,10 @@ class MessageHoverActions extends StatefulWidget {
   final VoidCallback onOpenMenu;
   final VoidCallback? onReply;
   final VoidCallback? onCopy;
+
+  /// When the message was sent, shown beside the buttons so the exact time is
+  /// a hover away (on iOS it takes a swipe).
+  final DateTime? sentAt;
 
   @override
   State<MessageHoverActions> createState() => MessageHoverActionsState();
@@ -152,6 +157,24 @@ class MessageHoverActionsState extends State<MessageHoverActions> {
       if (widget.onReply != null) _button(context, CupertinoIcons.reply, "Reply", () => _run(widget.onReply!)),
       if (widget.onCopy != null) _button(context, CupertinoIcons.doc_on_doc, "Copy", () => _run(widget.onCopy!)),
     ];
+    final sentAt = widget.sentAt;
+    final time = sentAt == null ? "" : buildTime(sentAt.toLocal());
+    if (time.isNotEmpty) {
+      final label = Tooltip(
+        message: buildFullDate(sentAt!.toLocal()),
+        waitDuration: const Duration(milliseconds: 500),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Text(time, style: context.theme.textTheme.labelSmall!.copyWith(color: colors.outline)),
+        ),
+      );
+      // Keep the buttons next to the bubble and the time on the far side.
+      if (widget.isFromMe) {
+        buttons.insert(0, label);
+      } else {
+        buttons.add(label);
+      }
+    }
     return Material(
       color: colors.properSurface,
       elevation: 3,

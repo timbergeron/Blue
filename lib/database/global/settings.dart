@@ -48,7 +48,7 @@ class Settings {
   final RxInt sendDelay = 0.obs;
   final RxBool recipientAsPlaceholder = false.obs;
   final RxBool hideKeyboardOnScroll = true.obs;
-  final RxBool moveChatCreatorToHeader = false.obs;
+  final RxBool moveChatCreatorToHeader = (kBlueSimple && kIsDesktop).obs; // Blue: compose lives in the sidebar header on desktop
   final RxBool cameraFAB = false.obs;
   final RxBool swipeToCloseKeyboard = false.obs;
   final RxBool swipeToOpenKeyboard = false.obs;
@@ -496,7 +496,7 @@ class Settings {
     ss.settings.sendDelay.value = map['sendDelay'] ?? 0;
     ss.settings.recipientAsPlaceholder.value = map['recipientAsPlaceholder'] ?? false;
     ss.settings.hideKeyboardOnScroll.value = map['hideKeyboardOnScroll'] ?? false;
-    ss.settings.moveChatCreatorToHeader.value = map['moveChatCreatorToHeader'] ?? false;
+    ss.settings.moveChatCreatorToHeader.value = (kBlueSimple && kIsDesktop) || (map['moveChatCreatorToHeader'] ?? false);
     ss.settings.cameraFAB.value = map['cameraFAB'] ?? false;
     ss.settings.swipeToCloseKeyboard.value = map['swipeToCloseKeyboard'] ?? false;
     ss.settings.swipeToOpenKeyboard.value = map['swipeToOpenKeyboard'] ?? false;
@@ -667,7 +667,7 @@ class Settings {
     s.sendDelay.value = map['sendDelay'] ?? 0;
     s.recipientAsPlaceholder.value = map['recipientAsPlaceholder'] ?? false;
     s.hideKeyboardOnScroll.value = map['hideKeyboardOnScroll'] ?? false;
-    s.moveChatCreatorToHeader.value = map['moveChatCreatorToHeader'] ?? false;
+    s.moveChatCreatorToHeader.value = (kBlueSimple && kIsDesktop) || (map['moveChatCreatorToHeader'] ?? false);
     s.cameraFAB.value = map['cameraFAB'] ?? false;
     s.swipeToCloseKeyboard.value = map['swipeToCloseKeyboard'] ?? false;
     s.swipeToOpenKeyboard.value = map['swipeToOpenKeyboard'] ?? false;

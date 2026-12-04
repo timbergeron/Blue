@@ -166,6 +166,7 @@ class _MessagePopupHolderState extends OptimizedState<MessagePopupHolder> {
               onOpenMenu: openPopup,
               onReply: _canReply ? _reply : null,
               onCopy: widget.part.fullText.isEmpty ? null : _copy,
+              sentAt: message.dateCreated,
               child: widget.child,
             )
           : widget.child,

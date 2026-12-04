@@ -333,6 +333,29 @@ class GoBackAction extends Action<GoBackIntent> {
   @override
   Object? invoke(covariant GoBackIntent intent) {
     if (ss.settings.finishedSetup.value && !(Get.isDialogOpen ?? true)) {
+      // Blue: Esc cancels whatever is in progress before it leaves the chat.
+      final c = cm.activeChat?.controller;
+      if (c != null) {
+        if (c.inSelectMode.value) {
+          c.inSelectMode.value = false;
+          c.selected.clear();
+          return null;
+        }
+        if (c.editing.isNotEmpty) {
+          c.editing.removeLast();
+          c.lastFocusedNode.requestFocus();
+          return null;
+        }
+        if (c.showEmojiPicker.value) {
+          c.showEmojiPicker.value = false;
+          return null;
+        }
+        if (c.replyToMessage != null) {
+          c.replyToMessage = null;
+          c.lastFocusedNode.requestFocus();
+          return null;
+        }
+      }
       ns.backConversationView(context);
     }
     return null;

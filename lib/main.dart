@@ -336,6 +336,13 @@ class Main extends StatelessWidget {
           LogicalKeySet(LogicalKeyboardKey.escape): const GoBackIntent(),
           LogicalKeySet(LogicalKeyboardKey.control, LogicalKeyboardKey.keyK): const OpenCommandPaletteIntent(),
           LogicalKeySet(LogicalKeyboardKey.control, LogicalKeyboardKey.keyJ): const JumpToFirstUnreadIntent(),
+          if (kIsDesktop)
+            for (final (i, key) in const [
+              LogicalKeyboardKey.digit1, LogicalKeyboardKey.digit2, LogicalKeyboardKey.digit3,
+              LogicalKeyboardKey.digit4, LogicalKeyboardKey.digit5, LogicalKeyboardKey.digit6,
+              LogicalKeyboardKey.digit7, LogicalKeyboardKey.digit8, LogicalKeyboardKey.digit9,
+            ].indexed)
+              LogicalKeySet(LogicalKeyboardKey.control, key): OpenChatAtIndexIntent(i),
         },
         builder: (context, child) => SafeArea(
           top: false,
@@ -640,6 +647,7 @@ class _HomeState extends OptimizedState<Home> with WidgetsBindingObserver, TrayL
           GoBackIntent: GoBackAction(context),
           OpenCommandPaletteIntent: OpenCommandPaletteAction(context),
           JumpToFirstUnreadIntent: JumpToFirstUnreadAction(),
+          OpenChatAtIndexIntent: OpenChatAtIndexAction(context),
         },
         child: Obx(() => Scaffold(
               backgroundColor: context.theme.colorScheme.background.themeOpacity(context),

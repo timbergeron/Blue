@@ -1,3 +1,4 @@
+import 'package:bluebubbles/blue.dart';
 import 'package:bluebubbles/services/ui/chat/drafts.dart';
 import 'dart:async';
 import 'dart:math';
@@ -1138,20 +1139,23 @@ class TextFieldComponentState extends State<TextFieldComponent> {
           ? controller!.subjectTextController
           : controller!.textController;
       final selection = textField.selection;
-      if (selection.isValid && selection.isCollapsed && selection.extentOffset == 0 && controller!.bottomMessageFocusNode != null) {
-        controller!.bottomMessageFocusNode!.requestFocus();
-        return KeyEventResult.handled;
-      }
+      // Blue: like Mac Messages, Up in an empty composer edits your last
+      // message, if it's still within iMessage's 15-minute edit window.
       if (chat != null &&
           controller!.lastFocusedTextController.text.isEmpty &&
-          ss.settings.editLastSentMessageOnUpArrow.value &&
-          ss.isMinVenturaSync &&
-          ss.serverDetailsSync().item4 >= 148) {
+          controller!.mentionMatches.isEmpty &&
+          controller!.emojiMatches.isEmpty &&
+          (kBlueSimple || ss.settings.editLastSentMessageOnUpArrow.value) &&
+          backend.canEditUnsend()) {
         final message = ms(chat!.guid).mostRecentSent;
-        if (message != null && !message.guid!.startsWith("temp")) {
+        if (message != null &&
+            !message.guid!.startsWith("temp") &&
+            !message.guid!.startsWith("error") &&
+            message.dateScheduled == null &&
+            (message.dateCreated?.toUtc().isWithin(DateTime.now().toUtc(), minutes: 15) ?? false)) {
           final parts = mwc(message).parts;
           final part = parts.filter((p) => p.text?.isNotEmpty ?? false).lastOrNull;
-          if (part != null) {
+          if (part != null && !controller!.isEditing(message.guid!, part.part)) {
             final FocusNode? node = kIsDesktop || kIsWeb ? FocusNode() : null;
 
             var e = MentionTextEditingController(text: "", focusNode: node);
@@ -1162,6 +1166,10 @@ class TextFieldComponentState extends State<TextFieldComponent> {
             return KeyEventResult.handled;
           }
         }
+      }
+      if (selection.isValid && selection.isCollapsed && selection.extentOffset == 0 && controller!.bottomMessageFocusNode != null) {
+        controller!.bottomMessageFocusNode!.requestFocus();
+        return KeyEventResult.handled;
       }
       if (controller!.mentionSelectedIndex.value > 0) {
         controller!.mentionSelectedIndex.value--;

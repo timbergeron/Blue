@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:bluebubbles/blue.dart';
 import 'package:bluebubbles/helpers/ui/theme_helpers.dart';
 import 'package:bluebubbles/app/wrappers/stateful_boilerplate.dart';
 import 'package:bluebubbles/app/wrappers/titlebar_wrapper.dart';
@@ -25,7 +26,7 @@ class TabletModeWrapper extends StatefulWidget {
     required this.right,
     this.initialRatio = 0.5,
     this.allowResize = true,
-    this.dividerWidth = 3.0,
+    this.dividerWidth = kBlueSimple ? 1.0 : 3.0,
     this.minRatio = 0,
     this.maxRatio = 0,
     this.minWidthLeft,
@@ -67,6 +68,22 @@ class _TabletModeWrapperState extends OptimizedState<TabletModeWrapper> {
     });
   }
 
+  /// Blue: a hairline between the panes, like Mac Messages.
+  Color _dividerColor(BuildContext context) => kBlueSimple
+      ? context.theme.colorScheme.outline.withOpacity(0.25)
+      : context.theme.colorScheme.properSurface;
+
+  /// Blue: the sidebar sits on a slightly deeper shade than the conversation.
+  Widget _sidebar(BuildContext context, Widget child) {
+    final theme = context.theme;
+    final colors = theme.colorScheme;
+    final tint = colors.brightness == Brightness.dark ? Colors.white.withOpacity(0.035) : Colors.black.withOpacity(0.035);
+    return Theme(
+      data: theme.copyWith(colorScheme: colors.copyWith(background: Color.alphaBlend(tint, colors.background))),
+      child: child,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (!showAltLayout) {
@@ -89,7 +106,7 @@ class _TabletModeWrapperState extends OptimizedState<TabletModeWrapper> {
               children: <Widget>[
                 SizedBox(
                   width: _width1,
-                  child: widget.left,
+                  child: kBlueSimple ? _sidebar(context, widget.left) : widget.left,
                 ),
                 (widget.allowResize) ? Container(
                   width: widget.dividerWidth,
@@ -108,7 +125,7 @@ class _TabletModeWrapperState extends OptimizedState<TabletModeWrapper> {
                             behavior: HitTestBehavior.translucent,
                             child: Center(
                               child: Container(
-                                color: context.theme.colorScheme.properSurface,
+                                color: _dividerColor(context),
                                 width: widget.dividerWidth,
                               ),
                             ),
@@ -124,7 +141,7 @@ class _TabletModeWrapperState extends OptimizedState<TabletModeWrapper> {
                 ) : Container(
                     width: widget.dividerWidth,
                     height: constraints.maxHeight,
-                    color: context.theme.colorScheme.properSurface
+                    color: _dividerColor(context)
                 ),
                 SizedBox(
                   width: _width2,
