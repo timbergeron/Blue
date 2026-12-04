@@ -99,6 +99,7 @@ Future<DateTime?> showTimeframePicker(String title, BuildContext context,
   selections.add(InkWell(
       onTap: () async {
         finalDate = await showDatePicker(
+                    initialEntryMode: kIsDesktop ? DatePickerEntryMode.input : DatePickerEntryMode.calendar,
             context: context,
             initialDate: DateTime.now().toLocal(),
             firstDate: DateTime.now().toLocal().subtract(const Duration(days: 365)),
@@ -106,7 +107,9 @@ Future<DateTime?> showTimeframePicker(String title, BuildContext context,
 
         // If the user selected a date and the time picker is enabled, show the time picker
         if (showHourPicker && finalDate != null) {
-          final messageTime = await showTimePicker(context: context, initialTime: TimeOfDay.now());
+          final messageTime = await showTimePicker(
+                    initialEntryMode: kIsDesktop ? TimePickerEntryMode.input : TimePickerEntryMode.dial,
+                    context: context, initialTime: TimeOfDay.now());
           if (messageTime != null) {
             finalDate =
                 DateTime(finalDate!.year, finalDate!.month, finalDate!.day, messageTime.hour, messageTime.minute);

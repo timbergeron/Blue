@@ -140,13 +140,16 @@ class NotificationSettingsDialog extends StatelessWidget {
                   chat.save(updateMuteType: true, updateMuteArgs: true);
                 } else {
                   final messageDate = await showDatePicker(
+                    initialEntryMode: kIsDesktop ? DatePickerEntryMode.input : DatePickerEntryMode.calendar,
                       context: context,
                       initialDate: DateTime.now().toLocal(),
                       firstDate: DateTime.now().toLocal(),
                       lastDate: DateTime.now().toLocal().add(const Duration(days: 365)));
                   if (messageDate != null) {
                     final messageTime =
-                    await showTimePicker(context: context, initialTime: TimeOfDay.now());
+                    await showTimePicker(
+                    initialEntryMode: kIsDesktop ? TimePickerEntryMode.input : TimePickerEntryMode.dial,
+                    context: context, initialTime: TimeOfDay.now());
                     if (messageTime != null) {
                       final finalDate = DateTime(messageDate.year, messageDate.month,
                           messageDate.day, messageTime.hour, messageTime.minute);

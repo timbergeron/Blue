@@ -51,6 +51,16 @@ LRESULT
 FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               WPARAM const wparam,
                               LPARAM const lparam) noexcept {
+  // Ported from BlueBubbles (fab5bfce3): when Windows signs out, shuts down or
+  // an installer closes apps, quit for real. Handled before plugins, whose
+  // close-to-tray would only hide the window and keep its files locked.
+  if (message == WM_ENDSESSION) {
+    if (wparam) {
+      Destroy();
+    }
+    return 0;
+  }
+
   // Give Flutter, including plugins, an opportunity to handle window messages.
   if (flutter_controller_) {
     std::optional<LRESULT> result =
