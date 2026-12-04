@@ -351,7 +351,7 @@ class _TroubleshootPanelState extends OptimizedState<TroubleshootPanel> {
                           "Logs have been exported to your downloads folder. Tap here to share it.",
                           durationMs: 5000,
                           onTap: (snackbar) async {
-                            Share.file("OpenBubbles Logs", newPath);
+                            Share.file("Blue Logs", newPath);
                           },
                         );
                         // Logger.writeLogToFile(total);
@@ -605,7 +605,7 @@ class _TroubleshootPanelState extends OptimizedState<TroubleshootPanel> {
                         }
                         ss.settings.developerEnabled.value = val;
                         ss.settings.save();
-                        showSnackbar("Success", "Restart device or force quit OpenBubbles to unload extensions");
+                        showSnackbar("Success", "Restart device or force quit Blue to unload extensions");
                       },
                       initialVal: ss.settings.developerEnabled.value,
                       title: "Enable Developer Mode",
@@ -716,7 +716,7 @@ class _TroubleshootPanelState extends OptimizedState<TroubleshootPanel> {
                 onTap: () async {
                   ss.settings.developerMode.clear();
                   ss.saveSettings();
-                  showSnackbar("Success", "Restart device or force quit OpenBubbles to unload extensions");
+                  showSnackbar("Success", "Restart device or force quit Blue to unload extensions");
                 },
               );
 

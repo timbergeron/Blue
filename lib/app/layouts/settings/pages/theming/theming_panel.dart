@@ -1,3 +1,4 @@
+import 'package:bluebubbles/blue.dart';
 import 'package:adaptive_theme/adaptive_theme.dart';
 import 'package:bluebubbles/app/layouts/settings/widgets/content/next_button.dart';
 import 'package:bluebubbles/helpers/helpers.dart';
@@ -119,10 +120,12 @@ class _ThemingPanelState extends CustomState<ThemingPanel, void, ThemingPanelCon
                     )),
                   ],
                 ),
+                if (!(kBlueSimple && kIsDesktop))
                 SettingsHeader(
                     iosSubtitle: iosSubtitle,
                     materialSubtitle: materialSubtitle,
                     text: "Skin${kIsDesktop ? "" : " and Layout"}"),
+                if (!(kBlueSimple && kIsDesktop))
                 SettingsSection(
                   backgroundColor: tileColor,
                   children: [

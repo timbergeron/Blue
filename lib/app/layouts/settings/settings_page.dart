@@ -1,4 +1,5 @@
 import 'package:adaptive_theme/adaptive_theme.dart';
+import 'package:bluebubbles/blue.dart';
 import 'package:bluebubbles/app/components/avatars/contact_avatar_widget.dart';
 import 'package:bluebubbles/app/layouts/settings/pages/advanced/notification_providers_panel.dart';
 import 'package:bluebubbles/app/layouts/settings/pages/advanced/tasker_panel.dart';
@@ -425,7 +426,9 @@ class _SettingsPageState extends OptimizedState<SettingsPage> {
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           Text(
-                                            "${ss.settings.skin.value.toString().split(".").last}  |  ${AdaptiveTheme.of(context).mode.toString().split(".").last.capitalizeFirst!}",
+                                            kBlueSimple
+                                                ? AdaptiveTheme.of(context).mode.toString().split(".").last.capitalizeFirst!
+                                                : "${ss.settings.skin.value.toString().split(".").last}  |  ${AdaptiveTheme.of(context).mode.toString().split(".").last.capitalizeFirst!}",
                                             style: context.theme.textTheme.bodyMedium!.apply(color: context.theme.colorScheme.outline.withOpacity(0.85)),
                                           ),
                                           const SizedBox(width: 5),
@@ -446,6 +449,7 @@ class _SettingsPageState extends OptimizedState<SettingsPage> {
                               SettingsSection(
                                 backgroundColor: tileColor,
                                 children: [
+                                  if (!kBlueSimple) ...[
                                   SettingsTile(
                                     backgroundColor: tileColor,
                                     title: "Media Settings",
@@ -465,6 +469,7 @@ class _SettingsPageState extends OptimizedState<SettingsPage> {
                                     trailing: const NextButton(),
                                   ),
                                   const SettingsDivider(),
+                                  ],
                                   SettingsTile(
                                     backgroundColor: tileColor,
                                     title: "Notification Settings",
@@ -482,6 +487,7 @@ class _SettingsPageState extends OptimizedState<SettingsPage> {
                                     ),
                                     trailing: const NextButton(),
                                   ),
+                                  if (!kBlueSimple) ...[
                                   const SettingsDivider(),
                                   SettingsTile(
                                     backgroundColor: tileColor,
@@ -518,6 +524,7 @@ class _SettingsPageState extends OptimizedState<SettingsPage> {
                                     ),
                                     trailing: const NextButton(),
                                   ),
+                                  ],
                                   const SettingsDivider(),
                                   if (kIsDesktop)
                                     SettingsTile(
@@ -536,8 +543,9 @@ class _SettingsPageState extends OptimizedState<SettingsPage> {
                                       ),
                                       trailing: const NextButton(),
                                     ),
-                                  if (kIsDesktop)
+                                  if (kIsDesktop && !kBlueSimple)
                                     const SettingsDivider(),
+                                  if (!kBlueSimple)
                                   SettingsTile(
                                     backgroundColor: tileColor,
                                     title: "More Settings",
@@ -601,6 +609,7 @@ class _SettingsPageState extends OptimizedState<SettingsPage> {
                                       )),
                                   if (!usingRustPush)
                                   const SettingsDivider(),
+                                  if (!kBlueSimple)
                                   Obx(() => SettingsTile(
                                         backgroundColor: tileColor,
                                         title: "Redacted Mode",
@@ -668,6 +677,7 @@ class _SettingsPageState extends OptimizedState<SettingsPage> {
                                           iosIcon: CupertinoIcons.bell,
                                           materialIcon: Icons.notifications,
                                           containerColor: Colors.green)),
+                                  if (!kBlueSimple)
                                   const SettingsDivider(),
                                   SettingsTile(
                                       backgroundColor: tileColor,
@@ -689,10 +699,12 @@ class _SettingsPageState extends OptimizedState<SettingsPage> {
                                     )
                                 ],
                               ),
+                              if (!kBlueSimple)
                               SettingsHeader(
                                   iosSubtitle: iosSubtitle,
                                   materialSubtitle: materialSubtitle,
                                   text: "Backup and Restore"),
+                              if (!kBlueSimple)
                               SettingsSection(
                                   backgroundColor: tileColor,
                                   children: [
@@ -880,7 +892,7 @@ class _SettingsPageState extends OptimizedState<SettingsPage> {
                               SettingsSection(
                                 backgroundColor: tileColor,
                                 children: [
-                                  if (!kIsWeb && (Platform.isAndroid || Platform.isWindows))
+                                  if (!kBlueSimple && !kIsWeb && (Platform.isAndroid || Platform.isWindows))
                                     SettingsTile(
                                       title: "Leave Us a Review",
                                       subtitle: "Enjoying the app? Leave us a review on the ${Platform.isAndroid ? 'Google Play Store' : 'Microsoft Store'}!",
@@ -897,8 +909,9 @@ class _SettingsPageState extends OptimizedState<SettingsPage> {
                                       ),
                                       isThreeLine: false,
                                     ),
-                                    if (!kIsWeb && (Platform.isAndroid || Platform.isWindows))
+                                  if (!kBlueSimple && !kIsWeb && (Platform.isAndroid || Platform.isWindows))
                                   const SettingsDivider(),
+                                  if (!kBlueSimple) ...[
                                   SettingsTile(
                                     title: "Join Our Discord",
                                     subtitle: "Join our Discord server to chat with other OpenBubbles users and the developers",
@@ -912,6 +925,7 @@ class _SettingsPageState extends OptimizedState<SettingsPage> {
                                     ),
                                   ),
                                   const SettingsDivider(),
+                                  ],
                                   SettingsTile(
                                     backgroundColor: tileColor,
                                     title: "About & More",

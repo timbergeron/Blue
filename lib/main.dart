@@ -1,3 +1,4 @@
+import 'package:bluebubbles/blue.dart';
 import 'dart:async';
 import 'dart:isolate';
 import 'dart:math';
@@ -533,7 +534,7 @@ class _HomeState extends OptimizedState<Home> with WidgetsBindingObserver, TrayL
         }
 
         /* ----- NOTIFICATIONS INITIALIZATION ----- */
-        await localNotifier.setup(appName: "BlueBubbles");
+        await localNotifier.setup(appName: kAppName);
       }
 
       if (!ss.settings.finishedSetup.value) {

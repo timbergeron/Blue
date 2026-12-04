@@ -152,7 +152,7 @@ class _AppleIdLoginState extends OptimizedState<AppleIdLogin> {
               ).copyWith(height: 2),
               children: [
                 const TextSpan(
-                  text: "Use OpenBubbles with your Apple Account"
+                  text: "Use Blue with your Apple Account"
                 ),
                 if (availableUser == null && controller.currentPhoneUsers.isNotEmpty && !loading) ...[
                   const TextSpan(text: "\nHaving trouble? "),
@@ -280,7 +280,7 @@ class _AppleIdLoginState extends OptimizedState<AppleIdLogin> {
                                         Align(
                                           alignment: Alignment.center,
                                           child: Text(
-                                            "Warning: Do not contact Apple support for help with OpenBubbles. Do not mention OpenBubbles. For assistance, join our Discord from our website.\n\n${RustPushBBUtils.modelToUser(devInfo.name)}\nS/N: ${devInfo.serial}\nmacOS ${devInfo.osVersion}",
+                                            "Warning: Do not contact Apple support for help with Blue. Do not mention Blue. For assistance, join our Discord from our website.\n\n${RustPushBBUtils.modelToUser(devInfo.name)}\nS/N: ${devInfo.serial}\nmacOS ${devInfo.osVersion}",
                                             textAlign: TextAlign.center,
                                             style: Get.textTheme.bodySmall,
                                           )

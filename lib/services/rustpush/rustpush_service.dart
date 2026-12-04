@@ -4565,9 +4565,9 @@ class RustPushService extends GetxService {
         barrierDismissible: false,
         builder: (context) => AlertDialog(
           backgroundColor: Get.theme.colorScheme.properSurface,
-          title: Text("Allow OpenBubbles to share that you have notifications silenced?", style: Get.textTheme.titleLarge),
+          title: Text("Allow Blue to share that you have notifications silenced?", style: Get.textTheme.titleLarge),
           content: Text(
-            "When you're using Do Not Disturb or other modes, OpenBubbles will share with your contacts that you have notifications silenced. Focus sharing on other devices will be turned off.",
+            "When you're using Do Not Disturb or other modes, Blue will share with your contacts that you have notifications silenced. Focus sharing on other devices will be turned off.",
             style: Get.textTheme.bodyLarge,
           ),
           actions: [
@@ -4630,7 +4630,7 @@ class RustPushService extends GetxService {
           backgroundColor: Get.theme.colorScheme.properSurface,
           title: Text("VPN warning", style: Get.textTheme.titleLarge),
           content: Text(
-            "It appears you may be using a VPN. Apple blocks some VPN servers from using iMessage as real iDevices bypass them. Exclude OpenBubbles from your VPN app if you have trouble sending messages.",
+            "It appears you may be using a VPN. Apple blocks some VPN servers from using iMessage as real iDevices bypass them. Exclude Blue from your VPN app if you have trouble sending messages.",
             style: Get.textTheme.bodyLarge,
           ),
           actions: [

@@ -191,7 +191,7 @@ class _AboutPanelState extends OptimizedState<AboutPanel> {
                     const SettingsDivider(),
                     SettingsTile(
                       title: "Documentation",
-                      subtitle: "Learn how to use OpenBubbles or fix common issues",
+                      subtitle: "Learn how to use Blue or fix common issues",
                       onTap: () async {
                         await launchUrl(Uri(scheme: "https", host: "openbubbles.app", path: "docs/faq.html"), mode: LaunchMode.externalApplication);
                       },
@@ -575,11 +575,11 @@ class _AboutPanelState extends OptimizedState<AboutPanel> {
                                                 child: ListBody(
                                                   children: <Widget>[
                                                     Text(
-                                                      "OpenBubbles",
+                                                      "Blue",
                                                       style: context.theme.textTheme.titleLarge,
                                                     ),
                                                     Text(
-                                                          "Based on BlueBubbles (not affiliated)",
+                                                          "Based on OpenBubbles and BlueBubbles (not affiliated)",
                                                           style: context.theme.textTheme.bodyMedium),
                                                     if (!kIsDesktop)
                                                       Text(

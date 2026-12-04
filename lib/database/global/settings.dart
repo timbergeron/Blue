@@ -1,3 +1,4 @@
+import 'package:bluebubbles/blue.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -575,7 +576,7 @@ class Settings {
     ss.settings.securityLevel.value =
         map['securityLevel'] != null ? SecurityLevel.values[map['securityLevel']] : SecurityLevel.locked;
     ss.settings.incognitoKeyboard.value = map['incognitoKeyboard'] ?? false;
-    ss.settings.skin.value = map['skin'] != null ? Skins.values[map['skin']] : Skins.iOS;
+    ss.settings.skin.value = kBlueSimple ? Skins.iOS : (map['skin'] != null ? Skins.values[map['skin']] : Skins.iOS);
     ss.settings.theme.value = map['theme'] != null ? ThemeMode.values[map['theme']] : ThemeMode.system;
     ss.settings.fullscreenViewerSwipeDir.value = map['fullscreenViewerSwipeDir'] != null
         ? SwipeDirection.values[map['fullscreenViewerSwipeDir']]
@@ -751,7 +752,7 @@ class Settings {
     s.securityLevel.value =
         map['securityLevel'] != null ? SecurityLevel.values[map['securityLevel']] : SecurityLevel.locked;
     s.incognitoKeyboard.value = map['incognitoKeyboard'] ?? false;
-    s.skin.value = map['skin'] != null ? Skins.values[map['skin']] : Skins.iOS;
+    s.skin.value = kBlueSimple ? Skins.iOS : (map['skin'] != null ? Skins.values[map['skin']] : Skins.iOS);
     s.theme.value = map['theme'] != null ? ThemeMode.values[map['theme']] : ThemeMode.system;
     s.fullscreenViewerSwipeDir.value = map['fullscreenViewerSwipeDir'] != null
         ? SwipeDirection.values[map['fullscreenViewerSwipeDir']]
