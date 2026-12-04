@@ -10,6 +10,8 @@ crate-type = ["cdylib", "staticlib"]
 flutter_rust_bridge = "=2.3.0"
 rustpush = { path = "../rustpush", features = ["macos-validation-data", "remote-anisette-v3"] }
 keystore = { path = "../rustpush/keystore" }
+# Blue: used directly for anisette with backup servers (src/blue_anisette.rs)
+omnisette = { path = "../rustpush/apple-private-apis/omnisette", features = ["remote-anisette-v3"] }
 plist = "1.5.0"
 tokio = { version = "1", features = ["full"] }
 serde = { version = "1.0", features = ["derive", "rc"] }
