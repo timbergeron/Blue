@@ -60,7 +60,7 @@ class _WelcomePageState extends OptimizedState<WelcomePage> with TickerProviderS
   @override
   Widget build(BuildContext context) {
     return SetupPageTemplate(
-      title: "Welcome to OpenBubbles",
+      title: "Welcome to Blue",
       subtitle: "Send and receive iMessages from your Android. Become a blue bubble!",
       aboveTitle: Theme(
         data: context.theme.copyWith(
