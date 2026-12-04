@@ -160,6 +160,46 @@ class ConversationViewState extends OptimizedState<ConversationView> {
                                     customService: widget.customService,
                                     controller: controller,
                                   ),
+                                  // Blue: catch-up pill, like the arrow in Mac Messages
+                                  Align(
+                                    alignment: Alignment.topCenter,
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(top: 10),
+                                      child: Obx(() {
+                                        final count = controller.unreadSinceLastRead.value;
+                                        return IgnorePointer(
+                                          ignoring: count == 0,
+                                          child: AnimatedOpacity(
+                                            opacity: count == 0 ? 0 : 1,
+                                            duration: const Duration(milliseconds: 200),
+                                            child: Material(
+                                              color: context.theme.colorScheme.primary,
+                                              shape: const StadiumBorder(),
+                                              elevation: 2,
+                                              child: InkWell(
+                                                customBorder: const StadiumBorder(),
+                                                onTap: () => controller.jumpToFirstUnread?.call(),
+                                                child: Padding(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                                                  child: Row(
+                                                    mainAxisSize: MainAxisSize.min,
+                                                    children: [
+                                                      Icon(CupertinoIcons.arrow_up, size: 14, color: context.theme.colorScheme.onPrimary),
+                                                      const SizedBox(width: 6),
+                                                      Text(
+                                                        count > 0 ? "$count new message${count == 1 ? "" : "s"}" : "New messages",
+                                                        style: context.theme.textTheme.labelLarge!.copyWith(color: context.theme.colorScheme.onPrimary),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        );
+                                      }),
+                                    ),
+                                  ),
                                   Align(
                                     alignment: iOS ? Alignment.bottomRight : Alignment.bottomCenter,
                                     child: Padding(

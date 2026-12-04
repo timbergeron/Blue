@@ -50,6 +50,11 @@ class ConversationViewController extends StatefulController with GetSingleTicker
   // message view items
   final RxList<Handle> showTypingIndicatorFor = <Handle>[].obs;
   final RxBool showScrollDown = false.obs;
+  /// Blue's catch-up pill: how many messages arrived since this chat was last
+  /// read. 0 hides the pill; -1 means some, but too many loaded to count.
+  final RxInt unreadSinceLastRead = 0.obs;
+  /// Set by the messages view; scrolls to where the user left off.
+  Future<void> Function()? jumpToFirstUnread;
   final RxDouble timestampOffset = 0.0.obs;
   final RxBool inSelectMode = false.obs;
   final RxList<Message> selected = <Message>[].obs;

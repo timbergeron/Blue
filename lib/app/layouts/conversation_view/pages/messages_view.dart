@@ -1,3 +1,4 @@
+import 'package:bluebubbles/blue.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -183,7 +184,8 @@ class MessagesViewState extends OptimizedState<MessagesView> {
         updateReplies();
       }
       initialized = true;
-      if (ss.settings.scrollToLastUnread.value && chat.lastReadMessageGuid != null) {
+      _setUpCatchUp();
+      if (!kBlueSimple && ss.settings.scrollToLastUnread.value && chat.lastReadMessageGuid != null) {
         Future.delayed(const Duration(milliseconds: 100), () {
           if (getActiveMwc(chat.lastReadMessageGuid!)?.built ?? false) return;
           internalSmartReplies['scroll-last-read'] = _buildReply("Jump to oldest unread", onTap: () async {
@@ -227,6 +229,29 @@ class MessagesViewState extends OptimizedState<MessagesView> {
         Logger.error('Failed to get focus state!', error: error, trace: stack);
       });
     }
+  }
+
+  /// Blue: like the catch-up arrow in Mac Messages. If messages arrived since
+  /// this chat was last read, offer a pill that jumps back to where the user
+  /// left off.
+  void _setUpCatchUp() {
+    final lastRead = chat.lastReadMessageGuid;
+    controller.jumpToFirstUnread = null;
+    controller.unreadSinceLastRead.value = 0;
+    if (lastRead == null || _messages.isEmpty || _messages.first.guid == lastRead) return;
+    // Newest first, so the last-read message's index is how many came after it.
+    final index = _messages.indexWhere((m) => m.guid == lastRead);
+    if (index == 0) return;
+    if (index == -1 && Message.findOne(guid: lastRead) == null) return;
+    controller.jumpToFirstUnread = () async {
+      controller.unreadSinceLastRead.value = 0;
+      await jumpToMessage(lastRead);
+    };
+    controller.unreadSinceLastRead.value = index > 0 ? index : -1;
+    // Nothing to catch up on if where the user left off is already on screen.
+    Future.delayed(const Duration(milliseconds: 150), () {
+      if (getActiveMwc(lastRead)?.built ?? false) controller.unreadSinceLastRead.value = 0;
+    });
   }
 
   Future<void> jumpToMessage(String guid) async {

@@ -1,4 +1,5 @@
 import 'package:bluebubbles/blue.dart';
+import 'package:bluebubbles/app/layouts/command_palette/command_palette.dart';
 import 'dart:async';
 import 'dart:isolate';
 import 'dart:math';
@@ -333,6 +334,8 @@ class Main extends StatelessWidget {
                 const OpenPreviousChatIntent(),
           LogicalKeySet(LogicalKeyboardKey.control, LogicalKeyboardKey.keyI): const OpenChatDetailsIntent(),
           LogicalKeySet(LogicalKeyboardKey.escape): const GoBackIntent(),
+          LogicalKeySet(LogicalKeyboardKey.control, LogicalKeyboardKey.keyK): const OpenCommandPaletteIntent(),
+          LogicalKeySet(LogicalKeyboardKey.control, LogicalKeyboardKey.keyJ): const JumpToFirstUnreadIntent(),
         },
         builder: (context, child) => SafeArea(
           top: false,
@@ -635,6 +638,8 @@ class _HomeState extends OptimizedState<Home> with WidgetsBindingObserver, TrayL
           OpenPreviousChatIntent: OpenPreviousChatAction(context),
           StartIncrementalSyncIntent: StartIncrementalSyncAction(),
           GoBackIntent: GoBackAction(context),
+          OpenCommandPaletteIntent: OpenCommandPaletteAction(context),
+          JumpToFirstUnreadIntent: JumpToFirstUnreadAction(),
         },
         child: Obx(() => Scaffold(
               backgroundColor: context.theme.colorScheme.background.themeOpacity(context),
