@@ -61,6 +61,7 @@ class MessagesViewState extends OptimizedState<MessagesView> {
   final RxInt numFiles = 0.obs;
   final RxBool latestMessageDeliveredState = false.obs;
   final RxBool jumpingToOldestUnread = false.obs;
+  String? _catchUpGuid;
   final Map<String, FocusNode> messageFocusNodes = {};
 
   ConversationViewController get controller => widget.controller;
@@ -135,6 +136,7 @@ class MessagesViewState extends OptimizedState<MessagesView> {
   @override
   void initState() {
     super.initState();
+    scrollController.addListener(_onCatchUpScroll);
 
     eventDispatcher.stream.listen((e) async {
       if (e.item1 == "refresh-messagebloc" && e.item2 == chat.guid) {
@@ -184,7 +186,7 @@ class MessagesViewState extends OptimizedState<MessagesView> {
         updateReplies();
       }
       initialized = true;
-      _setUpCatchUp();
+      _setUpCatchUp(fromSearch: searchMessage != null);
       if (!kBlueSimple && ss.settings.scrollToLastUnread.value && chat.lastReadMessageGuid != null) {
         Future.delayed(const Duration(milliseconds: 100), () {
           if (getActiveMwc(chat.lastReadMessageGuid!)?.built ?? false) return;
@@ -203,8 +205,12 @@ class MessagesViewState extends OptimizedState<MessagesView> {
   @override
   void dispose() {
     if (!kIsWeb && !kIsDesktop) smartReply.close();
-    chat.lastReadMessageGuid = _messages.first.guid;
-    chat.save(updateLastReadMessageGuid: true);
+    scrollController.removeListener(_onCatchUpScroll);
+    _clearCatchUp();
+    if (_messages.isNotEmpty) {
+      chat.lastReadMessageGuid = _messages.first.guid;
+      chat.save(updateLastReadMessageGuid: true);
+    }
     messageService.close(force: widget.customService != null);
     if (controller.bottomMessageFocusNode != null && messageFocusNodes.containsValue(controller.bottomMessageFocusNode)) {
       controller.bottomMessageFocusNode = null;
@@ -234,25 +240,42 @@ class MessagesViewState extends OptimizedState<MessagesView> {
   /// Blue: like the catch-up arrow in Mac Messages. If messages arrived since
   /// this chat was last read, offer a pill that jumps back to where the user
   /// left off.
-  void _setUpCatchUp() {
-    final lastRead = chat.lastReadMessageGuid;
+  void _clearCatchUp() {
+    _catchUpGuid = null;
     controller.jumpToFirstUnread = null;
     controller.unreadSinceLastRead.value = 0;
-    if (lastRead == null || _messages.isEmpty || _messages.first.guid == lastRead) return;
+  }
+
+  /// Once the user scrolls to where they left off, there's nothing to catch up on.
+  void _onCatchUpScroll() {
+    final guid = _catchUpGuid;
+    if (guid != null && (getActiveMwc(guid)?.built ?? false)) _clearCatchUp();
+  }
+
+  void _setUpCatchUp({bool fromSearch = false}) {
+    final lastRead = chat.lastReadMessageGuid;
+    _clearCatchUp();
+    // Opening at a search result is its own destination.
+    if (fromSearch || lastRead == null || _messages.isEmpty || _messages.first.guid == lastRead) return;
     // Newest first, so the last-read message's index is how many came after it.
     final index = _messages.indexWhere((m) => m.guid == lastRead);
     if (index == 0) return;
     if (index == -1 && Message.findOne(guid: lastRead) == null) return;
+    // Your own messages (sent from another device) aren't anything to catch up on.
+    final count = index > 0 ? _messages.take(index).where((m) => !(m.isFromMe ?? false)).length : -1;
+    if (count == 0) return;
+    _catchUpGuid = lastRead;
     controller.jumpToFirstUnread = () async {
-      controller.unreadSinceLastRead.value = 0;
+      _clearCatchUp();
       await jumpToMessage(lastRead);
     };
-    controller.unreadSinceLastRead.value = index > 0 ? index : -1;
+    controller.unreadSinceLastRead.value = count;
     // Nothing to catch up on if where the user left off is already on screen.
     Future.delayed(const Duration(milliseconds: 150), () {
-      if (getActiveMwc(lastRead)?.built ?? false) controller.unreadSinceLastRead.value = 0;
+      if (mounted) _onCatchUpScroll();
     });
   }
+
 
   Future<void> jumpToMessage(String guid) async {
     // check if the message is already loaded

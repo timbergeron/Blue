@@ -1,3 +1,4 @@
+import 'package:bluebubbles/blue.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -172,7 +173,7 @@ class StartupTasks {
             .toList();
 
         for (Tuple2<String, String>? window in widAndNames) {
-          if (window?.item2 == "BlueBubbles") {
+          if (window?.item2 == kAppName) {
             Process.runSync('wmctrl', ['-iR', window!.item1]);
             break;
           }

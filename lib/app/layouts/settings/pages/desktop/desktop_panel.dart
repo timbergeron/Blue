@@ -1,3 +1,4 @@
+import 'package:bluebubbles/blue.dart';
 import 'dart:io';
 import 'dart:math';
 
@@ -348,7 +349,7 @@ class _DesktopPanelState extends OptimizedState<DesktopPanel> {
                                             left: size * 0.106,
                                             child: Center(
                                               child: Text(
-                                                "BlueBubbles",
+                                                kAppName,
                                                 style: context.textTheme.bodyMedium!.copyWith(fontSize: size * 0.0305),
                                                 textAlign: TextAlign.center,
                                               ),
@@ -492,7 +493,7 @@ class _DesktopPanelState extends OptimizedState<DesktopPanel> {
                                             left: size * 0.106,
                                             child: Center(
                                               child: Text(
-                                                "BlueBubbles",
+                                                kAppName,
                                                 style: context.textTheme.bodyMedium!.copyWith(fontSize: size * 0.0305),
                                                 textAlign: TextAlign.center,
                                               ),

@@ -124,11 +124,13 @@ class _ThemingPanelState extends CustomState<ThemingPanel, void, ThemingPanelCon
                 SettingsHeader(
                     iosSubtitle: iosSubtitle,
                     materialSubtitle: materialSubtitle,
-                    text: "Skin${kIsDesktop ? "" : " and Layout"}"),
+                    text: kBlueSimple ? "Layout" : "Skin${kIsDesktop ? "" : " and Layout"}"),
                 if (!(kBlueSimple && kIsDesktop))
                 SettingsSection(
                   backgroundColor: tileColor,
                   children: [
+                    // Blue always uses the iOS skin.
+                    if (!kBlueSimple)
                     Obx(() => SettingsOptions<Skins>(
                       initial: ss.settings.skin.value,
                       onChanged: (val) async {
@@ -145,7 +147,7 @@ class _ThemingPanelState extends CustomState<ThemingPanel, void, ThemingPanelCon
                       title: "App Skin",
                       secondaryColor: headerColor,
                     )),
-                    if (!kIsDesktop)
+                    if (!kIsDesktop && !kBlueSimple)
                       const SettingsDivider(padding: EdgeInsets.only(left: 16.0)),
                     if (!kIsDesktop)
                       Obx(() => SettingsSwitch(

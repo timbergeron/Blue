@@ -2,44 +2,62 @@ import 'dart:async';
 
 import 'package:bluebubbles/helpers/helpers.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 /// Blue: a small toolbar that appears beside a message bubble on hover
-/// (desktop), with React, Reply and Copy. It floats in the overlay so it never
-/// shifts the conversation's layout, and stays up while the mouse moves from
-/// the bubble onto it.
+/// (desktop), with React (or More), Reply and Copy. It floats in the overlay so
+/// it never shifts the conversation's layout, and stays up while the mouse
+/// moves from the bubble onto it. It hides while the conversation scrolls.
 class MessageHoverActions extends StatefulWidget {
   const MessageHoverActions({
     super.key,
     required this.child,
     required this.isFromMe,
-    required this.onReact,
+    required this.canReact,
+    required this.onOpenMenu,
     this.onReply,
     this.onCopy,
   });
 
   final Widget child;
   final bool isFromMe;
-  final VoidCallback onReact;
+
+  /// Whether tapbacks are possible; if not, the first button reads "More".
+  final bool canReact;
+
+  /// Opens the message's popup (tapbacks and every other option).
+  final VoidCallback onOpenMenu;
   final VoidCallback? onReply;
   final VoidCallback? onCopy;
 
   @override
-  State<MessageHoverActions> createState() => _MessageHoverActionsState();
+  State<MessageHoverActions> createState() => MessageHoverActionsState();
 }
 
-class _MessageHoverActionsState extends State<MessageHoverActions> {
+class MessageHoverActionsState extends State<MessageHoverActions> {
   final OverlayPortalController _portal = OverlayPortalController();
   final LayerLink _link = LayerLink();
   Timer? _hideTimer;
   bool _overBubble = false;
   bool _overBar = false;
+  ValueListenable<bool>? _scrolling;
+
+  /// Hides the toolbar now, e.g. when the popup opens from a right-click.
+  void hide() {
+    _hideTimer?.cancel();
+    _overBubble = false;
+    _overBar = false;
+    if (_portal.isShowing) _portal.hide();
+  }
 
   void _update() {
     _hideTimer?.cancel();
-    if (_overBubble || _overBar) {
+    if ((_overBubble || _overBar) && !(_scrolling?.value ?? false)) {
       if (!_portal.isShowing) _portal.show();
+    } else if (_scrolling?.value ?? false) {
+      if (_portal.isShowing) _portal.hide();
     } else {
       // A short grace period lets the pointer cross the gap onto the toolbar.
       _hideTimer = Timer(const Duration(milliseconds: 150), () {
@@ -49,22 +67,40 @@ class _MessageHoverActionsState extends State<MessageHoverActions> {
   }
 
   void _run(VoidCallback action) {
-    _hideTimer?.cancel();
-    _overBubble = false;
-    _overBar = false;
-    if (_portal.isShowing) _portal.hide();
+    hide();
     action();
+  }
+
+  void _onScrollingChanged() {
+    // Scrolling would carry the toolbar over the header or composer; hide it and
+    // let the next hover bring it back.
+    if (_scrolling?.value ?? false) {
+      hide();
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final scrolling = Scrollable.maybeOf(context)?.position.isScrollingNotifier;
+    if (scrolling != _scrolling) {
+      _scrolling?.removeListener(_onScrollingChanged);
+      _scrolling = scrolling;
+      _scrolling?.addListener(_onScrollingChanged);
+    }
   }
 
   @override
   void dispose() {
     _hideTimer?.cancel();
+    _scrolling?.removeListener(_onScrollingChanged);
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    // Sent bubbles sit on the right, so their toolbar goes on the left, and the reverse.
+    // Sent bubbles sit on the right, so their toolbar goes on the left, and the
+    // reverse. Pinned to the bubble's top edge, where it's in view on long bubbles.
     final fromMe = widget.isFromMe;
     return CompositedTransformTarget(
       link: _link,
@@ -76,8 +112,8 @@ class _MessageHoverActionsState extends State<MessageHoverActions> {
           child: CompositedTransformFollower(
             link: _link,
             showWhenUnlinked: false,
-            targetAnchor: fromMe ? Alignment.centerLeft : Alignment.centerRight,
-            followerAnchor: fromMe ? Alignment.centerRight : Alignment.centerLeft,
+            targetAnchor: fromMe ? Alignment.topLeft : Alignment.topRight,
+            followerAnchor: fromMe ? Alignment.topRight : Alignment.topLeft,
             offset: Offset(fromMe ? -6 : 6, 0),
             child: MouseRegion(
               onEnter: (_) {
@@ -110,7 +146,9 @@ class _MessageHoverActionsState extends State<MessageHoverActions> {
   Widget _toolbar(BuildContext context) {
     final colors = context.theme.colorScheme;
     final buttons = <Widget>[
-      _button(context, CupertinoIcons.smiley, "React", () => _run(widget.onReact)),
+      widget.canReact
+          ? _button(context, CupertinoIcons.smiley, "React", () => _run(widget.onOpenMenu))
+          : _button(context, CupertinoIcons.ellipsis, "More", () => _run(widget.onOpenMenu)),
       if (widget.onReply != null) _button(context, CupertinoIcons.reply, "Reply", () => _run(widget.onReply!)),
       if (widget.onCopy != null) _button(context, CupertinoIcons.doc_on_doc, "Copy", () => _run(widget.onCopy!)),
     ];

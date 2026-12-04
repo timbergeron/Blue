@@ -156,7 +156,15 @@ class _CommandPaletteState extends State<CommandPalette> {
         ...people,
         ...chat.participants.map((h) => h.address),
       ].join(" "),
-      run: () => ns.pushAndRemoveUntil(home, ConversationView(chat: chat), (route) => route.isFirst),
+      run: () {
+        // Already open: just put the cursor in its composer.
+        final active = cm.activeChat;
+        if (active?.chat.guid == chat.guid && active?.controller != null) {
+          active!.controller!.focusNode.requestFocus();
+          return;
+        }
+        ns.pushAndRemoveUntil(home, ConversationView(chat: chat), (route) => route.isFirst);
+      },
     );
   }
 
@@ -172,7 +180,7 @@ class _CommandPaletteState extends State<CommandPalette> {
     return 3;
   }
 
-  void _filter() {
+  void _filter({bool rebuild = true}) {
     final words = _query.text.toLowerCase().trim().split(RegExp(r"\s+")).where((w) => w.isNotEmpty).toList();
     final chatItems = chats.chats.where((c) => c.dateDeleted == null).map(_chatItem).toList();
     if (words.isEmpty) {
@@ -195,20 +203,24 @@ class _CommandPaletteState extends State<CommandPalette> {
     }
     _selected = 0;
     if (_scroll.hasClients) _scroll.jumpTo(0);
-    setState(() {});
+    if (rebuild) setState(() {});
   }
 
   void _move(int delta) {
     if (_results.isEmpty) return;
     setState(() => _selected = (_selected + delta).clamp(0, _results.length - 1));
     const rowHeight = 52.0;
+    const listPadding = 6.0;
     if (!_scroll.hasClients) return;
-    final top = _selected * rowHeight;
+    final top = listPadding + _selected * rowHeight;
     final viewport = _scroll.position.viewportDimension;
+    final max = _scroll.position.maxScrollExtent;
     if (top < _scroll.offset) {
-      _scroll.jumpTo(top);
+      // The first row scrolls all the way up, padding included.
+      _scroll.jumpTo(_selected == 0 ? 0 : top.clamp(0.0, max));
     } else if (top + rowHeight > _scroll.offset + viewport) {
-      _scroll.jumpTo(top + rowHeight - viewport);
+      final bottom = top + rowHeight + (_selected == _results.length - 1 ? listPadding : 0);
+      _scroll.jumpTo((bottom - viewport).clamp(0.0, max));
     }
   }
 
@@ -233,7 +245,9 @@ class _CommandPaletteState extends State<CommandPalette> {
       _move(-8);
     } else if (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.numpadEnter) {
       _run(_selected);
-    } else if (key == LogicalKeyboardKey.escape) {
+    } else if (key == LogicalKeyboardKey.escape ||
+        (key == LogicalKeyboardKey.keyK && HardwareKeyboard.instance.isControlPressed)) {
+      // Ctrl+K toggles the palette closed, like Esc.
       Navigator.of(context).pop();
     } else {
       return KeyEventResult.ignored;
@@ -245,7 +259,7 @@ class _CommandPaletteState extends State<CommandPalette> {
   void initState() {
     super.initState();
     _query.addListener(_filter);
-    _filter();
+    _filter(rebuild: false);
     WidgetsBinding.instance.addPostFrameCallback((_) => _focus.requestFocus());
   }
 
@@ -268,7 +282,9 @@ class _CommandPaletteState extends State<CommandPalette> {
       alignment: Alignment.topCenter,
       child: Padding(
         padding: EdgeInsets.only(top: MediaQuery.of(context).size.height * 0.14),
-        child: Material(
+        child: Focus(
+          onKeyEvent: _onKey,
+          child: Material(
           color: colors.properSurface,
           elevation: 16,
           shadowColor: Colors.black54,
@@ -279,9 +295,7 @@ class _CommandPaletteState extends State<CommandPalette> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Focus(
-                  onKeyEvent: _onKey,
-                  child: TextField(
+                TextField(
                     controller: _query,
                     focusNode: _focus,
                     style: theme.textTheme.titleMedium,
@@ -293,7 +307,6 @@ class _CommandPaletteState extends State<CommandPalette> {
                       border: InputBorder.none,
                       contentPadding: const EdgeInsets.symmetric(vertical: 16),
                     ),
-                  ),
                 ),
                 Divider(height: 1, thickness: 0.5, color: colors.outline.withOpacity(0.3)),
                 if (_results.isEmpty)
@@ -317,6 +330,7 @@ class _CommandPaletteState extends State<CommandPalette> {
             ),
           ),
         ),
+        ),
       ),
     );
   }
@@ -333,10 +347,14 @@ class _CommandPaletteState extends State<CommandPalette> {
         child: InkWell(
           borderRadius: BorderRadius.circular(8),
           onTap: () => _run(index),
-          onHover: (hovering) {
-            if (hovering && _selected != index) setState(() => _selected = index);
-          },
-          child: Padding(
+          child: MouseRegion(
+            // onHover fires only when the mouse actually moves (unlike onEnter,
+            // which fires as rows scroll under a parked cursor), so the arrow
+            // keys keep the selection.
+            onHover: (_) {
+              if (_selected != index) setState(() => _selected = index);
+            },
+            child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Row(
               children: [
@@ -369,6 +387,7 @@ class _CommandPaletteState extends State<CommandPalette> {
                 ],
               ],
             ),
+          ),
           ),
         ),
       ),

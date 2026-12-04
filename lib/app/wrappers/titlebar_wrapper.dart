@@ -94,6 +94,13 @@ class _DragStripState extends State<_DragStrip> {
 
   void _onDown(PointerDownEvent event) {
     if (event.buttons != kPrimaryButton) return;
+    // Blue: a press on a control under the strip belongs to that control, so a
+    // slight wobble while clicking it mustn't start dragging the window.
+    if (_onTapTarget(event)) {
+      _down = null;
+      _lastClick = null;
+      return;
+    }
     _down = event.position;
     final last = _lastClick, lastTime = _lastClickTime;
     final isDouble = last != null &&
@@ -104,7 +111,7 @@ class _DragStripState extends State<_DragStrip> {
     _lastClickTime = event.timeStamp;
     if (!isDouble) return;
     _lastClick = null;
-    if (!_onTapTarget(event)) appWindow.maximizeOrRestore();
+    appWindow.maximizeOrRestore();
   }
 
   void _onMove(PointerMoveEvent event) {

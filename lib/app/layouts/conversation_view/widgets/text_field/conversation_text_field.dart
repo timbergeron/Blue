@@ -141,7 +141,12 @@ class ConversationTextFieldState extends CustomState<ConversationTextField, void
     // Only change the text if the incoming text is different.
     final incomingText = text ?? chat.textFieldText;
     if (incomingText != null && incomingText.isNotEmpty && incomingText != controller.textController.text) {
-      controller.textController.restoreAnnotations(incomingText, chat.textFieldAnnotations!);
+      final annotations = chat.textFieldAnnotations;
+      if (annotations != null) {
+        controller.textController.restoreAnnotations(incomingText, annotations);
+      } else {
+        controller.textController.text = incomingText;
+      }
     }
   }
 
@@ -300,7 +305,7 @@ class ConversationTextFieldState extends CustomState<ConversationTextField, void
     }
     chat.textFieldAttachments = controller.pickedAttachments.where((e) => e.path != null).map((e) => e.path!).toList();
     chat.save(updateTextFieldText: true, updateTextFieldAnnotations: true, updateTextFieldAttachments: true);
-    noteDraft(chat, chat.textFieldText ?? "");
+    noteDraft(chat, text: chat.textFieldText ?? "", attachments: chat.textFieldAttachments.length);
 
     controller.focusNode.dispose();
     controller.subjectFocusNode.dispose();
@@ -363,11 +368,13 @@ class ConversationTextFieldState extends CustomState<ConversationTextField, void
     controller.replyToMessage = null;
     controller.scheduledDate.value = null;
     controller.clearTypingState();
-    // Remove the saved text field draft
-    if ((chat.textFieldText ?? "").isNotEmpty) {
+    // Remove the saved text field and attachment drafts
+    if ((chat.textFieldText ?? "").isNotEmpty || chat.textFieldAttachments.isNotEmpty) {
       chat.textFieldText = "";
       chat.textFieldAnnotations = null;
-      chat.save(updateTextFieldText: true, updateTextFieldAnnotations: true);
+      chat.textFieldAttachments = [];
+      chat.save(updateTextFieldText: true, updateTextFieldAnnotations: true, updateTextFieldAttachments: true);
+      noteDraft(chat, text: "", attachments: 0);
     }
   }
 

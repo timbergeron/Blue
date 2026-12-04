@@ -34,10 +34,12 @@ class MessagePopupHolder extends StatefulWidget {
 
 class _MessagePopupHolderState extends OptimizedState<MessagePopupHolder> {
   final GlobalKey globalKey = GlobalKey();
+  final GlobalKey<MessageHoverActionsState> _hoverKey = GlobalKey<MessageHoverActionsState>();
 
   Message get message => widget.controller.message;
 
   void openPopup() async {
+    _hoverKey.currentState?.hide();
     widget.cvController.focusNode.unfocus();
     widget.cvController.subjectFocusNode.unfocus();
     HapticFeedback.lightImpact();
@@ -158,8 +160,10 @@ class _MessagePopupHolderState extends OptimizedState<MessagePopupHolder> {
       },
       child: kIsDesktop && !widget.isEditing && !message.guid!.startsWith('temp')
           ? MessageHoverActions(
+              key: _hoverKey,
               isFromMe: message.isFromMe ?? false,
-              onReact: openPopup,
+              canReact: _canReact,
+              onOpenMenu: openPopup,
               onReply: _canReply ? _reply : null,
               onCopy: widget.part.fullText.isEmpty ? null : _copy,
               child: widget.child,
@@ -168,8 +172,15 @@ class _MessagePopupHolderState extends OptimizedState<MessagePopupHolder> {
     );
   }
 
-  bool get _canReply =>
+  /// Mirrors when the popup shows its tapback bar.
+  bool get _canReact =>
       ss.settings.enablePrivateAPI.value &&
+      !message.guid!.startsWith('temp') &&
+      !message.guid!.startsWith('error') &&
+      message.dateScheduled == null;
+
+  bool get _canReply =>
+      _canReact &&
       widget.cvController.chat.isIMessage &&
       message.error == 0;
 

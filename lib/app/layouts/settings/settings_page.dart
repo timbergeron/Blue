@@ -525,7 +525,8 @@ class _SettingsPageState extends OptimizedState<SettingsPage> {
                                     trailing: const NextButton(),
                                   ),
                                   ],
-                                  const SettingsDivider(),
+                                  if (kIsDesktop || !kBlueSimple)
+                                    const SettingsDivider(),
                                   if (kIsDesktop)
                                     SettingsTile(
                                       backgroundColor: tileColor,

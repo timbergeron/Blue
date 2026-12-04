@@ -1,3 +1,4 @@
+import 'package:bluebubbles/blue.dart';
 import 'dart:io';
 import 'dart:math';
 
@@ -613,7 +614,7 @@ class _AboutPanelState extends OptimizedState<AboutPanel> {
                                             builder: (BuildContext context) => Theme(
                                               data: context.theme,
                                               child: LicensePage(
-                                                applicationName: "BlueBubbles",
+                                                applicationName: kAppName,
                                                 applicationVersion: snapshot.hasData ? snapshot.data!.version : "",
                                                 applicationIcon: Image.asset(
                                                   "assets/icon/icon.png",

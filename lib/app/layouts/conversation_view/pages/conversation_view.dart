@@ -161,12 +161,16 @@ class ConversationViewState extends OptimizedState<ConversationView> {
                                     controller: controller,
                                   ),
                                   // Blue: catch-up pill, like the arrow in Mac Messages
-                                  Align(
+                                  // The header floats over the messages, so sit below it.
+                                  Builder(builder: (bodyContext) => Align(
                                     alignment: Alignment.topCenter,
                                     child: Padding(
-                                      padding: const EdgeInsets.only(top: 10),
+                                      padding: EdgeInsets.only(top: MediaQuery.paddingOf(bodyContext).top + 10),
                                       child: Obx(() {
                                         final count = controller.unreadSinceLastRead.value;
+                                        // Keep the last count on screen while the pill fades out.
+                                        if (count != 0) controller.catchUpPillCount = count;
+                                        final shown = controller.catchUpPillCount;
                                         return IgnorePointer(
                                           ignoring: count == 0,
                                           child: AnimatedOpacity(
@@ -187,7 +191,7 @@ class ConversationViewState extends OptimizedState<ConversationView> {
                                                       Icon(CupertinoIcons.arrow_up, size: 14, color: context.theme.colorScheme.onPrimary),
                                                       const SizedBox(width: 6),
                                                       Text(
-                                                        count > 0 ? "$count new message${count == 1 ? "" : "s"}" : "New messages",
+                                                        shown > 0 ? "$shown new message${shown == 1 ? "" : "s"}" : "New messages",
                                                         style: context.theme.textTheme.labelLarge!.copyWith(color: context.theme.colorScheme.onPrimary),
                                                       ),
                                                     ],
@@ -199,7 +203,7 @@ class ConversationViewState extends OptimizedState<ConversationView> {
                                         );
                                       }),
                                     ),
-                                  ),
+                                  )),
                                   Align(
                                     alignment: iOS ? Alignment.bottomRight : Alignment.bottomCenter,
                                     child: Padding(

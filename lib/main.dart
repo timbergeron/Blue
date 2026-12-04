@@ -361,7 +361,7 @@ class Main extends StatelessWidget {
                         isAuthing = true;
                         localAuth
                             .authenticate(
-                                localizedReason: 'Please authenticate to unlock BlueBubbles',
+                                localizedReason: 'Please authenticate to unlock $kAppName',
                                 options: const AuthenticationOptions(stickyAuth: true))
                             .then((result) {
                           isAuthing = false;
@@ -385,7 +385,7 @@ class Main extends StatelessWidget {
                               Padding(
                                 padding: const EdgeInsets.symmetric(horizontal: 20.0),
                                 child: Text(
-                                  "BlueBubbles is currently locked. Please unlock to access your messages.",
+                                  "$kAppName is currently locked. Please unlock to access your messages.",
                                   style: context.theme.textTheme.titleLarge,
                                   textAlign: TextAlign.center,
                                 ),
@@ -402,7 +402,7 @@ class Main extends StatelessWidget {
                                     onTap: () async {
                                       final localAuth = LocalAuthentication();
                                       bool didAuthenticate = await localAuth.authenticate(
-                                          localizedReason: 'Please authenticate to unlock BlueBubbles',
+                                          localizedReason: 'Please authenticate to unlock $kAppName',
                                           options: const AuthenticationOptions(stickyAuth: true));
                                       if (didAuthenticate) {
                                         controller!.authSuccess(unlock: true);

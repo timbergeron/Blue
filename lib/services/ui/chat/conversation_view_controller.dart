@@ -55,6 +55,8 @@ class ConversationViewController extends StatefulController with GetSingleTicker
   final RxInt unreadSinceLastRead = 0.obs;
   /// Set by the messages view; scrolls to where the user left off.
   Future<void> Function()? jumpToFirstUnread;
+  /// The count the pill last showed, kept while it fades out.
+  int catchUpPillCount = 0;
   final RxDouble timestampOffset = 0.0.obs;
   final RxBool inSelectMode = false.obs;
   final RxList<Message> selected = <Message>[].obs;
