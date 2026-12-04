@@ -1,3 +1,4 @@
+import 'package:bluebubbles/services/ui/chat/drafts.dart';
 import 'dart:async';
 import 'dart:math';
 import 'dart:ui';
@@ -299,6 +300,7 @@ class ConversationTextFieldState extends CustomState<ConversationTextField, void
     }
     chat.textFieldAttachments = controller.pickedAttachments.where((e) => e.path != null).map((e) => e.path!).toList();
     chat.save(updateTextFieldText: true, updateTextFieldAnnotations: true, updateTextFieldAttachments: true);
+    noteDraft(chat, chat.textFieldText ?? "");
 
     controller.focusNode.dispose();
     controller.subjectFocusNode.dispose();

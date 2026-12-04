@@ -1,3 +1,4 @@
+import 'package:bluebubbles/app/layouts/conversation_view/widgets/message/popup/hover_actions.dart';
 import 'package:bluebubbles/app/layouts/conversation_view/widgets/message/popup/message_popup.dart';
 import 'package:bluebubbles/app/wrappers/stateful_boilerplate.dart';
 import 'package:bluebubbles/helpers/helpers.dart';
@@ -155,8 +156,31 @@ class _MessagePopupHolderState extends OptimizedState<MessagePopupHolder> {
         }
         openPopup();
       },
-      child: widget.child,
+      child: kIsDesktop && !widget.isEditing && !message.guid!.startsWith('temp')
+          ? MessageHoverActions(
+              isFromMe: message.isFromMe ?? false,
+              onReact: openPopup,
+              onReply: _canReply ? _reply : null,
+              onCopy: widget.part.fullText.isEmpty ? null : _copy,
+              child: widget.child,
+            )
+          : widget.child,
     );
+  }
+
+  bool get _canReply =>
+      ss.settings.enablePrivateAPI.value &&
+      widget.cvController.chat.isIMessage &&
+      message.error == 0;
+
+  void _reply() {
+    widget.cvController.replyToMessage = Tuple2(message, widget.part.part);
+    widget.cvController.focusNode.requestFocus();
+  }
+
+  void _copy() {
+    Clipboard.setData(ClipboardData(text: widget.part.fullText));
+    showSnackbar("Copied", "Message copied to clipboard");
   }
 }
 

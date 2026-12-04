@@ -1,3 +1,4 @@
+import 'package:bluebubbles/services/ui/chat/drafts.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -549,6 +550,22 @@ class _ChatSubtitleState extends CustomState<ChatSubtitle, void, ConversationTil
       final hideContent = ss.settings.redactedMode.value && ss.settings.hideMessageContent.value;
       final hideContacts = ss.settings.redactedMode.value && ss.settings.hideContactInfo.value;
       String _subtitle = hideContent ? fakeText : hideContacts && !kIsWeb ? MessageHelper.getNotificationText(Message.findOne(guid: cachedLatestMessageGuid!)!) : subtitle;
+
+      // Blue: show an unsent draft instead of the last message, like Mac Messages.
+      // The open conversation already shows its draft in the composer.
+      final draft = hideContent || controller.shouldHighlight.value ? null : draftPreview(controller.chat);
+      if (draft != null) {
+        return RichText(
+          text: TextSpan(
+            children: [
+              TextSpan(text: "Draft: ", style: widget.style.copyWith(color: context.theme.colorScheme.error)),
+              ...MessageHelper.buildEmojiText(draft, widget.style),
+            ],
+          ),
+          overflow: TextOverflow.ellipsis,
+          maxLines: ss.settings.denseChatTiles.value ? 1 : material ? 3 : 2,
+        );
+      }
 
       return RichText(
         text: TextSpan(
